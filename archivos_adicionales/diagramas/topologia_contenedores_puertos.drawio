@@ -1,0 +1,102 @@
+<mxfile host="app.diagrams.net" modified="2026-11-30T23:25:00.000Z" agent="Cineplanet-Grupo1-UTP" version="24.7.17">
+  <diagram id="topo-contenedores-azure" name="Topología Azure VM (11 contenedores)">
+    <mxGraphModel dx="1420" dy="840" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1360" pageHeight="820" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t0" value="Topología Productiva en Microsoft Azure VM (vm-laboratorio · Mexico Central · 11 contenedores · 4 volúmenes)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#183153;" vertex="1" parent="1">
+          <mxGeometry x="120" y="16" width="1120" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ext" value="CLIENTES Y OPERADOR" style="swimlane;startSize=28;fillColor=#F8FAFC;strokeColor=#475569;fontColor=#1E293B;fontStyle=1;rounded=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="25" y="65" width="235" height="585" as="geometry" />
+        </mxCell>
+        <mxCell id="cli" value="Clientes Multicanal (3 · Lima)&#xa;Navegador Web → :80 / :8080&#xa;App iOS (SwiftUI) → :8000&#xa;App Android (Compose) → :8000&#xa;cineplanet.example" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#183153;fontStyle=1;" vertex="1" parent="ext">
+          <mxGeometry x="15" y="55" width="205" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="op" value="Operador / Docente&#xa;Monitor Web → :3001&#xa;Grafana → :3000&#xa;Prometheus → :9090 (NSG)&#xa;Alertmanager → :9093 (NSG)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0D6E5B;fontStyle=1;" vertex="1" parent="ext">
+          <mxGeometry x="15" y="340" width="205" height="145" as="geometry" />
+        </mxCell>
+
+        <mxCell id="vm" value="AZURE VM: vm-laboratorio (Mexico Central · Standard_B2als_v2) · cineplanet_net (172.28.0.0/16 · 11 contenedores)" style="swimlane;startSize=30;fillColor=#F4F7FB;strokeColor=#183153;fontColor=#183153;fontStyle=1;rounded=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="290" y="65" width="760" height="585" as="geometry" />
+        </mxCell>
+        <mxCell id="web" value="cineplanet-web&#xa;React 19 + Nginx 1.27 Alpine&#xa;Interno: 80/TCP · proxy /api/&#xa;VM: :80 y :8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D5CD6;fontStyle=1;" vertex="1" parent="vm">
+          <mxGeometry x="20" y="50" width="215" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="api" value="cineplanet-api&#xa;FastAPI + OTel 1.8.11 (Python)&#xa;Interno: 8000/TCP · /metrics&#xa;VM: :8000 (Web/iOS/Android)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#183153;fontStyle=1;" vertex="1" parent="vm">
+          <mxGeometry x="272" y="50" width="215" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="pagos" value="cineplanet-pagos&#xa;Simulador de Pagos + OTel&#xa;Interno: 8001/TCP (W3C)&#xa;Solo red interna" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B81D24;fontStyle=1;" vertex="1" parent="vm">
+          <mxGeometry x="525" y="50" width="215" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ne" value="node-exporter&#xa;Métricas Host Linux&#xa;Interno: 9100/TCP&#xa;Scrape: 5 s" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0D6E5B;" vertex="1" parent="vm">
+          <mxGeometry x="20" y="185" width="165" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="cad" value="cadvisor&#xa;Métricas Contenedores&#xa;Interno: 8080/TCP&#xa;Scrape: 10 s" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0D6E5B;" vertex="1" parent="vm">
+          <mxGeometry x="205" y="185" width="165" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="am" value="alertmanager&#xa;3 inhibit_rules · wait 25 s&#xa;Interno: 9093 · VM :9093&#xa;send_resolved: false" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B81D24;fontStyle=1;" vertex="1" parent="vm">
+          <mxGeometry x="390" y="185" width="165" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="acs" value="cineplanet-acs-mailer&#xa;Python + Azure ACS SDK&#xa;Interno: 8090/TCP&#xa;/webhook + /history" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B81D24;fontStyle=1;" vertex="1" parent="vm">
+          <mxGeometry x="575" y="185" width="165" height="86" as="geometry" />
+        </mxCell>
+
+        <mxCell id="mon" value="cineplanet-monitor&#xa;Centro Monitoreo (React)&#xa;VM: :3001 · Proxy /prom&#xa;/am · /mailer · /ai" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0D6E5B;fontStyle=1;" vertex="1" parent="vm">
+          <mxGeometry x="20" y="330" width="165" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="prom" value="prometheus&#xa;TSDB + 10 reglas (5 s)&#xa;API 2 s · Host 5 s/10 s&#xa;VM: :9090" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B45309;fontStyle=1;" vertex="1" parent="vm">
+          <mxGeometry x="205" y="330" width="165" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="graf" value="grafana&#xa;2 Dashboards JSON&#xa;14 paneles (Ejec./Téc.)&#xa;VM: :3000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0D6E5B;fontStyle=1;" vertex="1" parent="vm">
+          <mxGeometry x="390" y="330" width="165" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="ai" value="cineplanet-ai-sre&#xa;Agente IA Python&#xa;Interno: 8091/TCP&#xa;docker.sock + PromQL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D5CD6;fontStyle=1;" vertex="1" parent="vm">
+          <mxGeometry x="575" y="330" width="165" height="92" as="geometry" />
+        </mxCell>
+
+        <mxCell id="v1" value="Vol: prometheus_data&#xa;(/prometheus · 15 d)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=9;fillColor=#FFFBEB;strokeColor=#B45309;fontStyle=1;" vertex="1" parent="vm">
+          <mxGeometry x="20" y="485" width="165" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="v2" value="Vol: grafana_data&#xa;(/var/lib/grafana)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=9;fillColor=#ECFDF5;strokeColor=#0D6E5B;fontStyle=1;" vertex="1" parent="vm">
+          <mxGeometry x="205" y="485" width="165" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="v3" value="Vol: acs_mailer_data&#xa;(/data/sent_emails.json)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=9;fillColor=#FEF2F2;strokeColor=#B81D24;fontStyle=1;" vertex="1" parent="vm">
+          <mxGeometry x="390" y="485" width="165" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="v4" value="Vol: ai_sre_data&#xa;(/data · estado IA)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=9;fillColor=#EFF6FF;strokeColor=#1D5CD6;fontStyle=1;" vertex="1" parent="vm">
+          <mxGeometry x="575" y="485" width="165" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="az" value="NUBE AZURE Y OPENAI" style="swimlane;startSize=28;fillColor=#F1F5FD;strokeColor=#1D5CD6;fontColor=#1D5CD6;fontStyle=1;rounded=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="65" width="250" height="585" as="geometry" />
+        </mxCell>
+        <mxCell id="appi" value="Application Insights +&#xa;Log Analytics (East US)&#xa;Ingestión HTTPS 443&#xa;Retención 30 d (2 GB/d)&#xa;Sonda Global (3 ubicaciones)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#183153;fontStyle=1;" vertex="1" parent="az">
+          <mxGeometry x="15" y="50" width="220" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="acsc" value="Azure Comm. Services&#xa;(ACS Email)&#xa;cp-lima-obs-acs / email&#xa;Dominio azurecomm.net&#xa;Remitente: Azure Monitor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B81D24;fontStyle=1;" vertex="1" parent="az">
+          <mxGeometry x="15" y="210" width="220" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="oai" value="OpenAI Responses API&#xa;(GPT-6.2 Astra)&#xa;Análisis texto + imagen&#xa;Salida JSON estructurada&#xa;API Key en .env (chmod 600)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D5CD6;fontStyle=1;" vertex="1" parent="az">
+          <mxGeometry x="15" y="370" width="220" height="125" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c1" edge="1" parent="1" source="cli" target="web" value=":80 / :8080" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1D5CD6;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c2" edge="1" parent="1" source="web" target="api" value="/api/" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1D5CD6;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c3" edge="1" parent="1" source="api" target="pagos" value=":8001 W3C" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#B81D24;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c4" edge="1" parent="1" source="pagos" target="appi" value="HTTPS 443" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#183153;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c5" edge="1" parent="1" source="op" target="mon" value=":3001" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0D6E5B;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c6" edge="1" parent="1" source="ne" target="prom" value=":9100" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0D6E5B;strokeWidth=1.5;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c7" edge="1" parent="1" source="cad" target="prom" value=":8080" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0D6E5B;strokeWidth=1.5;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c8" edge="1" parent="1" source="prom" target="mon" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0D6E5B;strokeWidth=1.5;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c9" edge="1" parent="1" source="prom" target="graf" value="PromQL" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0D6E5B;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c10" edge="1" parent="1" source="prom" target="am" value="Alertas" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#B81D24;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c11" edge="1" parent="1" source="am" target="acs" value=":8090" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#B81D24;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c12" edge="1" parent="1" source="acs" target="acsc" value="ACS TLS 443" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#B81D24;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c13" edge="1" parent="1" source="ai" target="oai" value="HTTPS 443" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1D5CD6;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

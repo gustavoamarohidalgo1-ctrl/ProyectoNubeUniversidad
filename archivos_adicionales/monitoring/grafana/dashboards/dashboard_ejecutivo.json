@@ -1,0 +1,162 @@
+{
+  "uid": "cineplanet-ejecutivo-lima",
+  "title": "Cineplanet Lima - Dashboard Ejecutivo de Observabilidad y SLO",
+  "description": "Vista gerencial y de negocio: disponibilidad, éxito funcional de compra, presupuesto de error y salud de servicios críticos.",
+  "tags": ["cineplanet", "lima", "ejecutivo", "slo"],
+  "timezone": "America/Lima",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Disponibilidad API Compra (Ventana 5m)",
+      "datasource": { "type": "prometheus", "uid": "prometheus-cineplanet" },
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 5 },
+      "targets": [
+        {
+          "expr": "(1 - (sum(rate(cineplanet_http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(cineplanet_http_requests_total[5m])), 0.001))) * 100",
+          "legendFormat": "Disponibilidad %"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 99.0 },
+              { "color": "green", "value": 99.9 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Éxito Funcional Real (Excluye HTTP 200 Fallido)",
+      "datasource": { "type": "prometheus", "uid": "prometheus-cineplanet" },
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 5 },
+      "targets": [
+        {
+          "expr": "(sum(increase(cineplanet_eventos_funcionales_total{resultado_funcional=~\"confirmada.*\"}[15m])) / clamp_min(sum(increase(cineplanet_eventos_funcionales_total[15m])), 1)) * 100",
+          "legendFormat": "Éxito funcional %"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 95.0 },
+              { "color": "green", "value": 99.0 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Latencia P95 Global (Meta < 0,8 s)",
+      "datasource": { "type": "prometheus", "uid": "prometheus-cineplanet" },
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 5 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(cineplanet_http_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "P95 (s)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 3,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 0.8 },
+              { "color": "red", "value": 1.5 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Servicios Críticos Activos (Frescura Telemetría)",
+      "datasource": { "type": "prometheus", "uid": "prometheus-cineplanet" },
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 5 },
+      "targets": [
+        {
+          "expr": "sum(up{job=~\"cineplanet-api|cineplanet-pagos\"})",
+          "legendFormat": "Servicios UP"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 1 },
+              { "color": "green", "value": 2 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "barchart",
+      "title": "Distribución de Resultados Funcionales por Complejo de Lima (15m)",
+      "datasource": { "type": "prometheus", "uid": "prometheus-cineplanet" },
+      "gridPos": { "x": 0, "y": 5, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum by (complejo_destino, resultado_funcional) (increase(cineplanet_eventos_funcionales_total[15m]))",
+          "legendFormat": "{{complejo_destino}} - {{resultado_funcional}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Tendencia de Errores Técnicos (5xx) vs. Fallos Funcionales (HTTP 200)",
+      "datasource": { "type": "prometheus", "uid": "prometheus-cineplanet" },
+      "gridPos": { "x": 12, "y": 5, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum(increase(cineplanet_http_requests_total{status_code=~\"5..\"}[5m]))",
+          "legendFormat": "Errores HTTP 5xx"
+        },
+        {
+          "expr": "sum(increase(cineplanet_eventos_funcionales_total{resultado_funcional=\"fallo_confirmacion\"}[5m]))",
+          "legendFormat": "Fallos Funcionales (HTTP 200)"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "barchart",
+      "title": "Transacciones Multicanal en Vivo (Portal Web vs. App iOS vs. App Android)",
+      "datasource": { "type": "prometheus", "uid": "prometheus-cineplanet" },
+      "gridPos": { "x": 0, "y": 13, "w": 24, "h": 7 },
+      "targets": [
+        {
+          "expr": "sum by (canal, complejo_destino) (cineplanet_canal_compras_total)",
+          "legendFormat": "{{canal}} · {{complejo_destino}}"
+        }
+      ]
+    }
+  ]
+}

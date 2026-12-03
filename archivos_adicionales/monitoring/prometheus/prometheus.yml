@@ -1,0 +1,45 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+  external_labels:
+    entorno: laboratorio-academico
+    alcance: cineplanet-lima
+
+rule_files:
+  - /etc/prometheus/alert_rules.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: "cineplanet-api"
+    scrape_interval: 2s
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["cineplanet-api:8000"]
+        labels:
+          servicio: api-compra
+
+  - job_name: "cineplanet-pagos"
+    scrape_interval: 2s
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["cineplanet-pagos:8001"]
+        labels:
+          servicio: simulador-pagos
+
+  - job_name: "node-exporter"
+    scrape_interval: 5s
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels:
+          capa: infraestructura-host
+
+  - job_name: "cadvisor"
+    scrape_interval: 10s
+    static_configs:
+      - targets: ["cadvisor:8080"]
+        labels:
+          capa: contenedores-docker

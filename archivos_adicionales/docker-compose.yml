@@ -1,0 +1,256 @@
+name: cineplanet-monitoreo-lima
+
+services:
+  # ---------------------------------------------------------------------------
+  # 1. API de compra simulada (expuesta solo a localhost para seguridad)
+  # ---------------------------------------------------------------------------
+  cineplanet-api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: cineplanet-api
+    restart: unless-stopped
+    ports:
+      - "${BIND_HOST:-127.0.0.1}:8000:8000"
+    environment:
+      - OTEL_SERVICE_NAME=cineplanet-api-compra
+      - PAGOS_BASE_URL=http://cineplanet-pagos:8001
+      - APPLICATIONINSIGHTS_CONNECTION_STRING=${APPLICATIONINSIGHTS_CONNECTION_STRING:-}
+    depends_on:
+      cineplanet-pagos:
+        condition: service_healthy
+    networks:
+      - cineplanet_net
+
+  # ---------------------------------------------------------------------------
+  # 2. Dependencia simulada de pagos (solo red interna, sin exposición externa)
+  # ---------------------------------------------------------------------------
+  cineplanet-pagos:
+    build:
+      context: ./pagos
+      dockerfile: Dockerfile
+    container_name: cineplanet-pagos
+    restart: unless-stopped
+    expose:
+      - "8001"
+    environment:
+      - OTEL_SERVICE_NAME=cineplanet-pagos-simulador
+      - APPLICATIONINSIGHTS_CONNECTION_STRING=${APPLICATIONINSIGHTS_CONNECTION_STRING:-}
+    networks:
+      - cineplanet_net
+
+  # ---------------------------------------------------------------------------
+  # 3. Agente de infraestructura del host Linux (CPU, RAM, disco I/O, red)
+  # ---------------------------------------------------------------------------
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: cineplanet-node-exporter
+    restart: unless-stopped
+    expose:
+      - "9100"
+    command:
+      - "--path.procfs=/host/proc"
+      - "--path.sysfs=/host/sys"
+      - "--path.rootfs=/rootfs"
+      - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    networks:
+      - cineplanet_net
+
+  # ---------------------------------------------------------------------------
+  # 4. Agente de métricas por contenedor (CPU, memoria, E/S, red por servicio)
+  # ---------------------------------------------------------------------------
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: cineplanet-cadvisor
+    restart: unless-stopped
+    expose:
+      - "8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks:
+      - cineplanet_net
+
+  # ---------------------------------------------------------------------------
+  # 5. Base de datos de series temporales (TSDB) y motor de reglas Prometheus
+  # ---------------------------------------------------------------------------
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: cineplanet-prometheus
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9090:9090"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+      - "--web.enable-lifecycle"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - prometheus_data:/prometheus
+    depends_on:
+      - cineplanet-api
+      - node-exporter
+      - cadvisor
+    networks:
+      - cineplanet_net
+
+  # ---------------------------------------------------------------------------
+  # 6. Motor de notificaciones por correo real (Prometheus Alertmanager)
+  # ---------------------------------------------------------------------------
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: cineplanet-alertmanager
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9093:9093"
+    environment:
+      - ALERT_EMAIL_FROM=${ALERT_EMAIL_FROM:-operaciones@ejemplo.local}
+      - ALERT_EMAIL_TO=${ALERT_EMAIL_TO:-operaciones@ejemplo.local}
+      - SMTP_APP_PASSWORD=${SMTP_APP_PASSWORD:-sin-configurar}
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.yml.tmpl:/etc/alertmanager/alertmanager.yml.tmpl:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        CLEAN_PASS=$$(printf '%s' "$$SMTP_APP_PASSWORD" | tr -d ' ')
+        sed -e "s|__ALERT_EMAIL_FROM__|$$ALERT_EMAIL_FROM|g" \
+            -e "s|__ALERT_EMAIL_TO__|$$ALERT_EMAIL_TO|g" \
+            -e "s|__SMTP_APP_PASSWORD__|$$CLEAN_PASS|g" \
+            /etc/alertmanager/alertmanager.yml.tmpl > /tmp/alertmanager.yml
+        exec /bin/alertmanager --config.file=/tmp/alertmanager.yml --storage.path=/alertmanager
+    networks:
+      - cineplanet_net
+
+  # ---------------------------------------------------------------------------
+  # 7. Visualización avanzada: Dashboards Técnico y Ejecutivo (Grafana)
+  # ---------------------------------------------------------------------------
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: cineplanet-grafana
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GF_SECURITY_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD:?Define una contraseña propia en .env}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - cineplanet_net
+
+  # ---------------------------------------------------------------------------
+  # 8. Portal Web Réplica Académica Cineplanet Perú (React + Nginx + /api proxy)
+  # ---------------------------------------------------------------------------
+  cineplanet-web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: cineplanet-web
+    restart: unless-stopped
+    ports:
+      - "${BIND_HOST:-127.0.0.1}:8080:80"
+    depends_on:
+      - cineplanet-api
+    networks:
+      - cineplanet_net
+
+  # ---------------------------------------------------------------------------
+  # 9. Web Independiente: Centro de Monitoreo SRE 4 en 1 (Grafana + Prom + AM)
+  # ---------------------------------------------------------------------------
+  cineplanet-monitor:
+    build:
+      context: ./monitoring-web
+      dockerfile: Dockerfile
+    container_name: cineplanet-monitor
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:80"
+    depends_on:
+      - cineplanet-api
+      - prometheus
+      - alertmanager
+      - cineplanet-ai-sre
+      - cineplanet-acs-mailer
+    networks:
+      - cineplanet_net
+
+  # ---------------------------------------------------------------------------
+  # 10. Puente oficial Azure Communication Services Email (Alertmanager → ACS)
+  # ---------------------------------------------------------------------------
+  cineplanet-acs-mailer:
+    build:
+      context: ./acs-mailer
+      dockerfile: Dockerfile
+    container_name: cineplanet-acs-mailer
+    restart: unless-stopped
+    expose:
+      - "8090"
+    environment:
+      - ACS_ENDPOINT=${ACS_ENDPOINT:-}
+      - ACS_ACCESS_KEY=${ACS_ACCESS_KEY:-}
+      - ACS_SENDER_ADDRESS=${ACS_SENDER_ADDRESS:-}
+      - ALERT_EMAIL_TO=${ALERT_EMAIL_TO:-}
+      - DASHBOARD_URL=${DASHBOARD_URL:-http://localhost:3001}
+      - PORTAL_URL=${PORTAL_URL:-http://localhost:8080}
+    volumes:
+      - acs_mailer_data:/data
+    networks:
+      - cineplanet_net
+
+  # ---------------------------------------------------------------------------
+  # 11. Copiloto SRE con IA (GPT-6.2 Astra) y Remediación Segura con Confirmación
+  # ---------------------------------------------------------------------------
+  cineplanet-ai-sre:
+    build:
+      context: ./ai-sre
+      dockerfile: Dockerfile
+    container_name: cineplanet-ai-sre
+    restart: unless-stopped
+    expose:
+      - "8091"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - SRE_OPERATOR_TOKEN=${SRE_OPERATOR_TOKEN:-}
+      - OPENAI_SERVICE_TIER=${OPENAI_SERVICE_TIER:-auto}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-6.2-astra}
+      - PROMETHEUS_URL=http://cineplanet-prometheus:9090
+      - ALERTMANAGER_URL=http://cineplanet-alertmanager:9093
+      - API_HEALTH_URL=http://cineplanet-api:8000/health
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ai_sre_data:/data
+    depends_on:
+      - prometheus
+      - alertmanager
+    networks:
+      - cineplanet_net
+
+networks:
+  cineplanet_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+
+volumes:
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
+  ai_sre_data:
+    driver: local
+  acs_mailer_data:
+    driver: local

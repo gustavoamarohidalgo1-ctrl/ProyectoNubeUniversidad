@@ -1,0 +1,17 @@
+.env
+__pycache__/
+*.pyc
+.DS_Store
+
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.pem
+*.p12
+local.properties
+build/
+.gradle/
+dist/
+node_modules/
+xcuserdata/

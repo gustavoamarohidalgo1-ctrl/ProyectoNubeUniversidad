@@ -1,0 +1,6 @@
+# El portal publica HTTP en el puerto 80 de tu VM.
+# Las consolas de operación conservan sus enlaces de loopback en el archivo base.
+services:
+  cineplanet-web:
+    ports:
+      - "0.0.0.0:80:80"

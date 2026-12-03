@@ -1,0 +1,87 @@
+// =============================================================================
+// Cineplanet Lima - Consultas KQL para Azure Monitor / Log Analytics Workspace
+// Archivo de referencia para Workbooks, Diagnóstico de Trazas y Reglas de Alerta
+// =============================================================================
+
+// 1. Tasa de errores HTTP 5xx por operación (Ventana 5 min - Regla P1/P2)
+AppRequests
+| where TimeGenerated > ago(5m)
+| summarize
+    TotalSolicitudes = count(),
+    Errores5xx = countif(toint(ResultCode) >= 500 and toint(ResultCode) < 600)
+    by OperationName
+| extend Tasa5xxPorcentaje = iff(TotalSolicitudes > 0, round(100.0 * Errores5xx / TotalSolicitudes, 2), 0.0)
+| order by Tasa5xxPorcentaje desc;
+
+// 2. Latencia P50, P95 y P99 por operación (cálculo directo sobre muestras, sin promediar percentiles)
+AppRequests
+| where TimeGenerated > ago(1h)
+| summarize
+    Solicitudes = count(),
+    P50_ms = round(percentile(DurationMs, 50), 1),
+    P95_ms = round(percentile(DurationMs, 95), 1),
+    P99_ms = round(percentile(DurationMs, 99), 1)
+    by OperationName
+| order by P95_ms desc;
+
+// 3. Correlación de trazas distribuidas (/lento): localizar demora en la dependencia de pagos
+AppRequests
+| where TimeGenerated > ago(30m) and Url has "/lento"
+| project TimeGenerated, OperationId, API_Duracion_ms = DurationMs, ResultCode, Url
+| join kind=inner (
+    AppDependencies
+    | where TimeGenerated > ago(30m)
+    | project OperationId, Dependencia = Name, Destino = Target, Dep_Duracion_ms = DurationMs, Dep_Exito = Success
+) on OperationId
+| project TimeGenerated, OperationId, API_Duracion_ms, Dependencia, Destino, Dep_Duracion_ms, Dep_Exito
+| order by TimeGenerated desc;
+
+// 4. Detección de fallos funcionales con HTTP 200 (invisibles para métricas 5xx)
+AppTraces
+| where TimeGenerated > ago(1h)
+| where Properties.resultado_funcional == "fallo_confirmacion" or Message has "fallo_confirmacion"
+| project
+    TimeGenerated,
+    OperationId,
+    ComplejoLima = tostring(Properties.complejo_destino),
+    ResultadoFuncional = tostring(Properties.resultado_funcional),
+    Escenario = tostring(Properties.escenario),
+    Message
+| order by TimeGenerated desc;
+
+// 5. Proporción de ejecución funcional correcta por complejo de Lima (Ecuación 4)
+AppTraces
+| where TimeGenerated > ago(24h)
+| where isnotempty(Properties.resultado_funcional)
+| summarize
+    IntentosElegibles = count(),
+    EjecucionCorrecta = countif(tostring(Properties.resultado_funcional) startswith "confirmada"),
+    FalloFuncional200 = countif(tostring(Properties.resultado_funcional) == "fallo_confirmacion"),
+    FalloTecnico5xx = countif(tostring(Properties.resultado_funcional) == "fallo_tecnico_5xx")
+    by ComplejoLima = tostring(Properties.complejo_destino)
+| extend ExitoFuncionalPorcentaje = round(100.0 * EjecucionCorrecta / IntentosElegibles, 2)
+| order by ExitoFuncionalPorcentaje asc;
+
+// 6. Regla de alerta del laboratorio académico (> 0 respuestas HTTP 500 en 5 minutos)
+AppRequests
+| where TimeGenerated > ago(5m)
+| where toint(ResultCode) >= 500
+| summarize Errores500 = count() by OperationName, AppRoleName;
+
+// 7. Monitoreo de infraestructura en Azure (CPU, Memoria, Disco I/O y Red vía AMA/DCR - tabla Perf)
+Perf
+| where TimeGenerated > ago(1h)
+| where (ObjectName == "Processor" and CounterName == "% Processor Time")
+     or (ObjectName == "Memory" and CounterName == "% Used Memory")
+     or (ObjectName == "LogicalDisk" and CounterName in ("Disk Transfers/sec", "% Free Space"))
+     or (ObjectName == "Network" and CounterName in ("Total Bytes Transmitted", "Total Bytes Received"))
+| summarize Promedio = round(avg(CounterValue), 2), Maximo = round(max(CounterValue), 2)
+    by Computer, ObjectName, CounterName, bin(TimeGenerated, 5m)
+| order by TimeGenerated desc;
+
+// 8. Control FinOps: volumen diario de ingestión facturable por tabla (GB/día)
+Usage
+| where TimeGenerated > ago(30d)
+| where IsBillable == true
+| summarize GB_Ingeridos = round(sum(Quantity) / 1024.0, 3) by DataType, bin(TimeGenerated, 1d)
+| order by TimeGenerated desc, GB_Ingeridos desc;

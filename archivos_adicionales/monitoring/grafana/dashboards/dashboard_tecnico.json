@@ -1,0 +1,124 @@
+{
+  "uid": "cineplanet-tecnico-lima",
+  "title": "Cineplanet Lima - Dashboard Técnico (RED + Infraestructura USE)",
+  "description": "Vista operativa para Cloud/DevOps y Desarrollo: tasa de solicitudes, errores 5xx, latencia P95 por operación y recursos base (CPU, RAM, I/O disco y red).",
+  "tags": ["cineplanet", "lima", "tecnico", "red", "infraestructura"],
+  "timezone": "America/Lima",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "RED - Tasa de Solicitudes por Operación (req/s)",
+      "datasource": { "type": "prometheus", "uid": "prometheus-cineplanet" },
+      "gridPos": { "x": 0, "y": 0, "w": 8, "h": 7 },
+      "targets": [
+        {
+          "expr": "sum by (operacion) (rate(cineplanet_http_requests_total[1m]))",
+          "legendFormat": "{{operacion}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "RED - Tasa de Errores HTTP 5xx (%)",
+      "datasource": { "type": "prometheus", "uid": "prometheus-cineplanet" },
+      "gridPos": { "x": 8, "y": 0, "w": 8, "h": 7 },
+      "targets": [
+        {
+          "expr": "(sum(rate(cineplanet_http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(cineplanet_http_requests_total[5m])), 0.001)) * 100",
+          "legendFormat": "% Errores 5xx"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent" } }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "RED - Latencia P95 por Operación (Sin Promediar Percentiles)",
+      "datasource": { "type": "prometheus", "uid": "prometheus-cineplanet" },
+      "gridPos": { "x": 16, "y": 0, "w": 8, "h": 7 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, operacion) (rate(cineplanet_http_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "P95 {{operacion}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" } }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Infraestructura - Uso de CPU del Host y Contenedores (%)",
+      "datasource": { "type": "prometheus", "uid": "prometheus-cineplanet" },
+      "gridPos": { "x": 0, "y": 7, "w": 6, "h": 7 },
+      "targets": [
+        {
+          "expr": "100 - (avg(rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100)",
+          "legendFormat": "CPU Host %"
+        },
+        {
+          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name=~\"cineplanet-.*\"}[1m])) * 100",
+          "legendFormat": "Contenedor {{name}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent" } }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Infraestructura - Uso de Memoria RAM (Host y Contenedores)",
+      "datasource": { "type": "prometheus", "uid": "prometheus-cineplanet" },
+      "gridPos": { "x": 6, "y": 7, "w": 6, "h": 7 },
+      "targets": [
+        {
+          "expr": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100",
+          "legendFormat": "RAM Host %"
+        },
+        {
+          "expr": "container_memory_working_set_bytes{name=~\"cineplanet-.*\"} / 1048576",
+          "legendFormat": "{{name}} (MiB)"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Infraestructura - I/O de Disco (Lectura / Escritura B/s)",
+      "datasource": { "type": "prometheus", "uid": "prometheus-cineplanet" },
+      "gridPos": { "x": 12, "y": 7, "w": 6, "h": 7 },
+      "targets": [
+        {
+          "expr": "sum(rate(node_disk_read_bytes_total[1m]))",
+          "legendFormat": "Lectura disco"
+        },
+        {
+          "expr": "sum(rate(node_disk_written_bytes_total[1m]))",
+          "legendFormat": "Escritura disco"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "Bps" } }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Infraestructura - Tráfico de Red (RX / TX B/s)",
+      "datasource": { "type": "prometheus", "uid": "prometheus-cineplanet" },
+      "gridPos": { "x": 18, "y": 7, "w": 6, "h": 7 },
+      "targets": [
+        {
+          "expr": "sum(rate(node_network_receive_bytes_total{device!=\"lo\"}[1m]))",
+          "legendFormat": "Red RX (Entrada)"
+        },
+        {
+          "expr": "sum(rate(node_network_transmit_bytes_total{device!=\"lo\"}[1m]))",
+          "legendFormat": "Red TX (Salida)"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "Bps" } }
+    }
+  ]
+}

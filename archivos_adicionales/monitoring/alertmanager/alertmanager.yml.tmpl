@@ -1,0 +1,35 @@
+global:
+  resolve_timeout: 5m
+
+# Consolidación en 1 SOLO correo oficial desde Azure Communication Services (ACS Email)
+# Cero correos duplicados, cero spam y sin usar Gmail personal como remitente.
+route:
+  receiver: "azure-acs-email"
+  group_by: ["alcance"]
+  group_wait: 25s
+  group_interval: 15m
+  repeat_interval: 4h
+
+# Reglas de inhibición: suprime alertas menores redundantes cuando hay una alerta mayor activa
+inhibit_rules:
+  - source_matchers:
+      - alertname="TasaErrores5xxCriticaP1"
+    target_matchers:
+      - alertname="TasaErrores5xxAdvertenciaP2"
+    equal: ["alcance"]
+  - source_matchers:
+      - alertname="AusenciaDeTelemetriaServicioCaidoP1"
+    target_matchers:
+      - severidad="P2"
+    equal: ["alcance"]
+  - source_matchers:
+      - alertname="LatenciaP95DegradadaP2"
+    target_matchers:
+      - alertname="AnomaliaLatenciaZScoreProactiva"
+    equal: ["alcance"]
+
+receivers:
+  - name: "azure-acs-email"
+    webhook_configs:
+      - url: "http://cineplanet-acs-mailer:8090/webhook"
+        send_resolved: false

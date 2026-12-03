@@ -1,0 +1,65 @@
+<mxfile host="app.diagrams.net" modified="2026-11-30T23:25:00.000Z" agent="Cineplanet-Grupo1-UTP" version="24.7.17">
+  <diagram id="flujo-alertas-acs-ia" name="Flujo de Alertas ACS e IA">
+    <mxGraphModel dx="1340" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="760" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t0" value="Flujo Implementado de Detección, Inhibición, Correo Oficial ACS (Azure Monitor) y Remediación con IA" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#183153;" vertex="1" parent="1">
+          <mxGeometry x="90" y="18" width="1100" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b1" value="1. Señales en vivo&#xa;&#xa;Métricas TSDB&#xa;(API/Pagos 2 s · Host 5 s/10 s)&#xa;Logs KQL (5xx y fallo funcional)&#xa;Sonda Global 3 ubicaciones&#xa;Infraestructura USE + docker logs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F6FC;strokeColor=#183153;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="30" y="150" width="215" height="230" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c2" value="2. MOTOR DE EVALUACIÓN PROACTIVA" style="swimlane;startSize=30;fillColor=#FDF4F5;strokeColor=#B81D24;fontColor=#B81D24;fontStyle=1;rounded=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="285" y="70" width="300" height="445" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" value="Umbrales Estáticos P1–P3&#xa;P1: up == 0 (15 s) / 5xx &gt; 5 %&#xa;P2: 5xx &gt; 1 % / P95 &gt; 1,5 s&#xa;P3: CPU/RAM &gt; 85 % · I/O &gt; 80 %" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B81D24;fontStyle=1;" vertex="1" parent="c2">
+          <mxGeometry x="20" y="50" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" value="Detección de Anomalías&#xa;Azure Dynamic Thresholds (ML)&#xa;Estacionalidad de estrenos&#xa;PromQL Z-Score (|Z| &gt; 3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B45309;fontStyle=1;" vertex="1" parent="c2">
+          <mxGeometry x="20" y="175" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" value="Presupuesto y Fallo Silencioso&#xa;Burn Rate (consumo acelerado)&#xa;Fallo funcional HTTP 200&#xa;Sonda Availability 3 regiones" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#183153;fontStyle=1;" vertex="1" parent="c2">
+          <mxGeometry x="20" y="305" width="260" height="105" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b3" value="3. Alertmanager:&#xa;Inhibición y Filtro&#xa;&#xa;Agrupación (group_wait 25 s)&#xa;3 reglas inhibit_rules&#xa;(suprime cascada si hay&#xa;caída raíz P1 up == 0)&#xa;send_resolved: false&#xa;1 solo correo por incidente" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3F7FE;strokeColor=#1D5CD6;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="630" y="135" width="235" height="270" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c4" value="4. CORREO OFICIAL ACS Y OPERACIÓN IA" style="swimlane;startSize=30;fillColor=#F1FAF7;strokeColor=#0D6E5B;fontColor=#0D6E5B;fontStyle=1;rounded=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="910" y="70" width="320" height="445" as="geometry" />
+        </mxCell>
+        <mxCell id="o1" value="Azure Communication Services (ACS)&#xa;cineplanet-acs-mailer (:8090)&#xa;Remitente oficial: Azure Monitor&#xa;1 correo HTML (Impacto + Causa)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0D6E5B;fontStyle=1;" vertex="1" parent="c4">
+          <mxGeometry x="20" y="45" width="280" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="o2" value="Historial en Monitor (:3001)&#xa;Volumen acs_mailer_data (JSON)&#xa;Pestaña Alertas y Correos&#xa;Registro HTTP 202 + ID único" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D5CD6;fontStyle=1;" vertex="1" parent="c4">
+          <mxGeometry x="20" y="143" width="280" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="o3" value="Asistente IA SRE (GPT-6.2 Astra)&#xa;cineplanet-ai-sre (:8091)&#xa;Visión multimodal + logs + PromQL&#xa;Lista blanca cerrada + confirmación" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#183153;fontStyle=1;" vertex="1" parent="c4">
+          <mxGeometry x="20" y="241" width="280" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="o4" value="Escalamiento Piloto (Empresa)&#xa;Azure Action Group · Teams&#xa;Guardia P1 24x7 (MTTA &lt; 5 min)&#xa;Ticket ITSM automático P3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#475569;" vertex="1" parent="c4">
+          <mxGeometry x="20" y="339" width="280" height="84" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b5" value="5. Respuesta y Cierre: Alerta P1 → 1 correo Azure Monitor (ACS) → Diagnóstico y acción confirmada en Asistente IA → Validación /normal → Postmortem P1/P2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDF2F7;strokeColor=#183153;fontColor=#183153;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="545" width="1200" height="44" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f1" edge="1" parent="1" source="b1" target="m1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#183153;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f2" edge="1" parent="1" source="b1" target="m2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#B45309;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f3" edge="1" parent="1" source="b1" target="m3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#183153;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f4" edge="1" parent="1" source="m1" target="b3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#B81D24;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f5" edge="1" parent="1" source="m2" target="b3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#B45309;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f6" edge="1" parent="1" source="m3" target="b3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#183153;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f7" edge="1" parent="1" source="b3" target="o1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0D6E5B;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f8" edge="1" parent="1" source="b3" target="o2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1D5CD6;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f9" edge="1" parent="1" source="b3" target="o3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#183153;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f10" edge="1" parent="1" source="b3" target="o4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#475569;strokeWidth=1.5;"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

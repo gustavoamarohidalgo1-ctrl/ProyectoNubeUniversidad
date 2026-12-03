@@ -1,0 +1,96 @@
+<mxfile host="app.diagrams.net" modified="2026-11-30T23:25:00.000Z" agent="Cineplanet-Grupo1-UTP" version="24.7.17">
+  <diagram id="arq-monitoreo-azure" name="Arquitectura Monitoreo Cloud (Azure)">
+    <mxGraphModel dx="1340" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="820" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Arquitectura de Observabilidad en la Nube — Cineplanet Lima (Azure VM · 11 servicios · 3 canales · ACS + IA)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#183153;" vertex="1" parent="1">
+          <mxGeometry x="90" y="18" width="1100" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c1" value="1. FUENTES DE DATOS" style="swimlane;startSize=30;fillColor=#F4F7FB;strokeColor=#183153;fontColor=#183153;fontStyle=1;rounded=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="30" y="65" width="265" height="475" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" value="Canales Digitales (3 · Solo Lima)&#xa;Portal Web (:80) · App iOS (SwiftUI)&#xa;App Android (Kotlin / Compose)&#xa;web / ios-app / android-app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#183153;fontStyle=1;" vertex="1" parent="c1">
+          <mxGeometry x="18" y="48" width="230" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" value="Contenedores en Azure VM&#xa;vm-laboratorio (Mexico Central)&#xa;11 servicios en cineplanet_net&#xa;web · monitor · api · pagos · ACS · IA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D5CD6;" vertex="1" parent="c1">
+          <mxGeometry x="18" y="154" width="230" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="Servicios PaaS Microsoft Azure&#xa;Application Insights · Log Analytics&#xa;Azure Communication Services&#xa;Sonda Global (3 ubicaciones activas)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D5CD6;" vertex="1" parent="c1">
+          <mxGeometry x="18" y="260" width="230" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="s4" value="Infraestructura VM Linux&#xa;Standard_B2als_v2 (2 vCPU, 4 GiB)&#xa;CPU, RAM, Disco SSD E4 (30 GB), Red&#xa;Docker Engine + Linux cgroups" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0D6E5B;" vertex="1" parent="c1">
+          <mxGeometry x="18" y="366" width="230" height="88" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c2" value="2. RECOLECCIÓN Y TRANSPORTE" style="swimlane;startSize=30;fillColor=#FDF4F5;strokeColor=#B81D24;fontColor=#B81D24;fontStyle=1;rounded=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="330" y="65" width="270" height="475" as="geometry" />
+        </mxCell>
+        <mxCell id="r1" value="OpenTelemetry SDK&#xa;azure-monitor-otel 1.8.11&#xa;W3C Trace Context (traceparent)&#xa;Exportación HTTPS (TCP 443)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B81D24;fontStyle=1;" vertex="1" parent="c2">
+          <mxGeometry x="18" y="48" width="234" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" value="Sonda Sintética Activa&#xa;Standard Availability Test (300 s)&#xa;GET /api/health desde 3 regiones&#xa;East US · Miami (US SE) · Brazil South" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B81D24;" vertex="1" parent="c2">
+          <mxGeometry x="18" y="154" width="234" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" value="Azure Monitor Agent (Piloto)&#xa;AMA + Data Collection Rules (DCR)&#xa;Filtrado y control PII en origen&#xa;Contadores Perf en Log Analytics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B45309;" vertex="1" parent="c2">
+          <mxGeometry x="18" y="260" width="234" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="r4" value="Exporters y Scrape Rápido&#xa;API / Pagos: 2 s · Node Exporter: 5 s&#xa;cAdvisor: 10 s · Eval reglas: 5 s&#xa;Logs Docker + /metrics en vivo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0D6E5B;" vertex="1" parent="c2">
+          <mxGeometry x="18" y="366" width="234" height="88" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c3" value="3. ALMACENAMIENTO Y TSDB" style="swimlane;startSize=30;fillColor=#F1F5FD;strokeColor=#183153;fontColor=#183153;fontStyle=1;rounded=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="635" y="65" width="275" height="475" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" value="Application Insights (East US)&#xa;Basado en Workspace&#xa;AppRequests · AppDependencies&#xa;Trazas distribuidas y disponibilidad" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#183153;fontStyle=1;" vertex="1" parent="c3">
+          <mxGeometry x="18" y="48" width="239" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" value="Log Analytics Workspace&#xa;Logs JSON · AppTraces · Perf&#xa;Consultas KQL · tabla Usage&#xa;Retención 30 d + tope 2 GB/día" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#183153;" vertex="1" parent="c3">
+          <mxGeometry x="18" y="154" width="239" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" value="Prometheus TSDB (:9090)&#xa;Volumen prometheus_data (15 d)&#xa;10 reglas PromQL (eval cada 5 s)&#xa;Métricas RED + USE + 3 canales" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0D6E5B;" vertex="1" parent="c3">
+          <mxGeometry x="18" y="260" width="239" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" value="Persistencia ACS, Grafana e IA&#xa;acs_mailer_data (historial correos)&#xa;ai_sre_data (estado asistente IA)&#xa;grafana_data (tableros JSON)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D5CD6;" vertex="1" parent="c3">
+          <mxGeometry x="18" y="366" width="239" height="88" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c4" value="4. MONITOREO, ALERTAS E IA" style="swimlane;startSize=30;fillColor=#F1FAF7;strokeColor=#0D6E5B;fontColor=#0D6E5B;fontStyle=1;rounded=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="945" y="65" width="295" height="475" as="geometry" />
+        </mxCell>
+        <mxCell id="v1" value="Centro de Monitoreo (:3001)&#xa;cineplanet-monitor (React 19 + Nginx)&#xa;Refresco 2 s · 3 canales (Solo Lima)&#xa;Correos Azure y Nube/Accesos (12)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0D6E5B;fontStyle=1;" vertex="1" parent="c4">
+          <mxGeometry x="18" y="48" width="259" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="v2" value="Grafana (:3000) y Workbooks&#xa;2 Dashboards JSON (14 paneles)&#xa;Azure Workbooks (KQL + FinOps)&#xa;Vistas ejecutiva y técnica" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#183153;" vertex="1" parent="c4">
+          <mxGeometry x="18" y="154" width="259" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="v3" value="Alertmanager + ACS Email&#xa;group_wait 25 s + 3 inhibit_rules&#xa;Remitente oficial: Azure Monitor&#xa;Dominio gestionado azurecomm.net" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B81D24;fontStyle=1;" vertex="1" parent="c4">
+          <mxGeometry x="18" y="260" width="259" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="v4" value="Asistente IA SRE (GPT-6.2 Astra)&#xa;cineplanet-ai-sre (:8091)&#xa;Visión multimodal + PromQL + logs&#xa;Lista blanca cerrada + confirmación" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D5CD6;fontStyle=1;" vertex="1" parent="c4">
+          <mxGeometry x="18" y="366" width="259" height="88" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gov" value="Gobierno transversal: Azure RBAC · NSG · .env chmod 600 (sin secretos en código) · Ley N.º 29733 y PCI-DSS · FinOps real (~USD 23,04 / 14 d continuo · USD 4,55–6,08 optimizado)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDF2F7;strokeColor=#183153;fontColor=#183153;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="560" width="1210" height="44" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" edge="1" parent="1" source="s1" target="r1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#183153;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="s2" target="r2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#B81D24;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="s3" target="r3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#B45309;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="s4" target="r4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0D6E5B;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="r1" target="a1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#B81D24;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="r2" target="a1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#B81D24;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="r3" target="a2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#B45309;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="r4" target="a3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0D6E5B;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="a1" target="v2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#183153;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="a2" target="v2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#183153;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="a3" target="v1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0D6E5B;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="a3" target="v3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#B81D24;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="a3" target="v4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1D5CD6;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="a4" target="v4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1D5CD6;strokeWidth=2;"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

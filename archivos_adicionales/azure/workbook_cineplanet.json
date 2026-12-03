@@ -1,0 +1,53 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "## Cineplanet Lima — Azure Workbook de Observabilidad (Vista Ejecutiva y Técnica)\nPanel unificado sobre Log Analytics Workspace (`AppRequests`, `AppDependencies`, `AppTraces`, `Perf`, `Usage`)."
+      },
+      "name": "encabezado"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppRequests | where TimeGenerated > ago(1h) | summarize Solicitudes = count(), Errores5xx = countif(toint(ResultCode) >= 500), P95_ms = round(percentile(DurationMs, 95), 1) by OperationName | extend Tasa5xx = round(100.0 * Errores5xx / Solicitudes, 2)",
+        "size": 1,
+        "title": "Resumen Técnico por Operación (RED - Solicitudes, 5xx y P95)",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "table"
+      },
+      "name": "tabla_red"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppTraces | where TimeGenerated > ago(24h) | where isnotempty(Properties.resultado_funcional) | summarize Intentos = count(), Confirmadas = countif(tostring(Properties.resultado_funcional) startswith 'confirmada'), Fallos200 = countif(tostring(Properties.resultado_funcional) == 'fallo_confirmacion') by ComplejoLima = tostring(Properties.complejo_destino) | extend ExitoFuncionalPct = round(100.0 * Confirmadas / Intentos, 2)",
+        "size": 1,
+        "title": "Vista Ejecutiva: Éxito Funcional de Compra por Complejo de Lima",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "table"
+      },
+      "name": "vista_ejecutiva_lima"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "Usage | where TimeGenerated > ago(14d) and IsBillable == true | summarize GB = round(sum(Quantity) / 1024.0, 3) by DataType, bin(TimeGenerated, 1d)",
+        "size": 1,
+        "title": "Control FinOps: Ingestión Facturable en Log Analytics (GB/día)",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "barchart"
+      },
+      "name": "finops_ingestion"
+    }
+  ],
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

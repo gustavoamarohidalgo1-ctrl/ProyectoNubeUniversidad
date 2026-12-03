@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Porcelain white ambient canvas with ultra-soft sky & cineplanet blush glow */
+.sre-canvas-light {
+  background-color: #f4f7fb;
+  background-image:
+    radial-gradient(900px circle at 12% -5%, rgba(0, 82, 204, 0.065), transparent 55%),
+    radial-gradient(750px circle at 92% 4%, rgba(229, 2, 70, 0.045), transparent 50%),
+    radial-gradient(700px circle at 50% 100%, rgba(16, 185, 129, 0.035), transparent 60%);
+}
+
+.sre-canvas-dark {
+  background-color: #090f1d;
+  background-image:
+    radial-gradient(800px circle at 15% 0%, rgba(14, 165, 233, 0.08), transparent 55%),
+    radial-gradient(600px circle at 90% 5%, rgba(229, 2, 70, 0.06), transparent 50%);
+}
+
+/* Multi-layered Apple/Stripe elevated white card */
+.sre-card-light {
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 4px 12px -4px rgba(15, 23, 42, 0.04),
+    0 16px 36px -22px rgba(0, 74, 140, 0.14);
+  transition: border-color 200ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.sre-card-light:hover {
+  border-color: rgba(203, 213, 225, 0.95);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 20px -8px rgba(15, 23, 42, 0.06),
+    0 22px 44px -24px rgba(0, 74, 140, 0.18);
+}
+
+.sre-card-dark {
+  background: rgba(17, 24, 39, 0.92);
+  border: 1px solid rgba(30, 41, 59, 0.95);
+  box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.55);
+  transition: border-color 200ms ease, box-shadow 220ms ease;
+}
+
+.sre-card-dark:hover {
+  border-color: rgba(51, 65, 85, 0.95);
+}
+
+/* Crisp frosted topbar (high opacity so scrolled rows never bleed through) */
+.sre-topbar-light {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 2px 12px -8px rgba(15, 23, 42, 0.08);
+}
+
+.sre-topbar-dark {
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(30, 41, 59, 0.95);
+}
+
+/* Sidebar soft elevation */
+.sre-sidebar-light {
+  background: rgba(255, 255, 255, 0.96);
+  border-right: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 4px 0 24px -18px rgba(15, 23, 42, 0.12);
+}
+
+/* Soft pulsing live dot animation */
+@keyframes sre-beacon {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.05;
+    transform: scale(1.75);
+  }
+}
+
+.sre-beacon-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sre-beacon 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

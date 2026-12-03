@@ -1,0 +1,387 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B9600CAE3852D9ECD03B826B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 953C73B9C09E35A59E2292EC /* Assets.xcassets */; };
+		E8E9D1B7D695B12A194FA3C4 /* CineplanetLimaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB78EB545FD839741F30954 /* CineplanetLimaApp.swift */; };
+		A3ED0C3717F943756070BB52 /* CineplanetTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4889C1C9D10FDF208224C361 /* CineplanetTheme.swift */; };
+		0441F153F9DC1616DD72F67A /* CinemaModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0EA97A1B2B1463B9E404EBC /* CinemaModels.swift */; };
+		9765E20103A27077A777CBAE /* MockCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D7DA544AA53B28C7264E350 /* MockCatalog.swift */; };
+		2573EB28A9C0BFD70D5AF2FE /* ObservabilityClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D837FAF361D264E76CCD2B41 /* ObservabilityClient.swift */; };
+		97C3ACFFB94A349E272F70CD /* CineplanetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 655F2C666A129AA15406EB0C /* CineplanetStore.swift */; };
+		EDC2A6AE858E4C46AA300518 /* CineplanetHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19F88ED69526A6526AE1F3FA /* CineplanetHeader.swift */; };
+		75CD14907613D446F571F802 /* ComboArtworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 799B620E05A3EFBA8FA8ED96 /* ComboArtworkView.swift */; };
+		7F570CD6BCDDBE5EDED97A3E /* QRCodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6256A9598898343E605D2FAE /* QRCodeView.swift */; };
+		A5BB458236D6EEC9861558D6 /* SeatMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF415465FBCD3D13C53C3866 /* SeatMapView.swift */; };
+		ECA7B980C6412433336A90C8 /* SocioCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EF01E0F810F8173305654A9 /* SocioCardView.swift */; };
+		A4A1CB2130348B861F28F589 /* BookingFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 255DA3F8F7514CFCD887E164 /* BookingFlowView.swift */; };
+		26CCAAB7C0C39F023C896B11 /* CinemasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6BF2058FE4BDBEA9A2CEEAE /* CinemasView.swift */; };
+		22E7DA0543A7F7AC1C3EACEA /* DulceriaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C75F43802C665E6514D1BFDB /* DulceriaView.swift */; };
+		D8819D662C470422100FB2AB /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FB670407885A260F2F90B9C /* HomeView.swift */; };
+		ED855212B5FD6186B3EA57FF /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3A7FBAD0DFAE6B8E63298A9 /* MainTabView.swift */; };
+		9A31D27DC819633A6572FAE7 /* MayiAndObservabilityViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BF3F10053B6869070613E5E /* MayiAndObservabilityViews.swift */; };
+		1E0D5192D021734372CA9B96 /* MoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16F802336446A9A9152FAF5D /* MoreView.swift */; };
+		B96FBF56FA14B93E2BB0862E /* MovieDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAA34CDADD7B81F2063F0AD1 /* MovieDetailView.swift */; };
+		DD4DB1E4CB4D9A46610FCBF6 /* MoviesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC8030D3798422645F8BC163 /* MoviesView.swift */; };
+		A412D17AAB9B3AA784B9EEFB /* SearchSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05699D347BC61BDA004E4413 /* SearchSheetView.swift */; };
+		367AD70774E1D8AC8A60EF43 /* SocioModalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAA5F512FFF55D6FC499341B /* SocioModalView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		D9730C12B890D116AC692E1F /* CineplanetLima.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CineplanetLima.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		953C73B9C09E35A59E2292EC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AAE9BA85C649EAC333E7A1A0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		2AB78EB545FD839741F30954 /* CineplanetLimaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CineplanetLimaApp.swift; sourceTree = "<group>"; };
+		4889C1C9D10FDF208224C361 /* CineplanetTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CineplanetTheme.swift; sourceTree = "<group>"; };
+		A0EA97A1B2B1463B9E404EBC /* CinemaModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CinemaModels.swift; sourceTree = "<group>"; };
+		0D7DA544AA53B28C7264E350 /* MockCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockCatalog.swift; sourceTree = "<group>"; };
+		D837FAF361D264E76CCD2B41 /* ObservabilityClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObservabilityClient.swift; sourceTree = "<group>"; };
+		655F2C666A129AA15406EB0C /* CineplanetStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CineplanetStore.swift; sourceTree = "<group>"; };
+		19F88ED69526A6526AE1F3FA /* CineplanetHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CineplanetHeader.swift; sourceTree = "<group>"; };
+		799B620E05A3EFBA8FA8ED96 /* ComboArtworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComboArtworkView.swift; sourceTree = "<group>"; };
+		6256A9598898343E605D2FAE /* QRCodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeView.swift; sourceTree = "<group>"; };
+		CF415465FBCD3D13C53C3866 /* SeatMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatMapView.swift; sourceTree = "<group>"; };
+		2EF01E0F810F8173305654A9 /* SocioCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocioCardView.swift; sourceTree = "<group>"; };
+		255DA3F8F7514CFCD887E164 /* BookingFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookingFlowView.swift; sourceTree = "<group>"; };
+		A6BF2058FE4BDBEA9A2CEEAE /* CinemasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CinemasView.swift; sourceTree = "<group>"; };
+		C75F43802C665E6514D1BFDB /* DulceriaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DulceriaView.swift; sourceTree = "<group>"; };
+		8FB670407885A260F2F90B9C /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		A3A7FBAD0DFAE6B8E63298A9 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		4BF3F10053B6869070613E5E /* MayiAndObservabilityViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MayiAndObservabilityViews.swift; sourceTree = "<group>"; };
+		16F802336446A9A9152FAF5D /* MoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreView.swift; sourceTree = "<group>"; };
+		FAA34CDADD7B81F2063F0AD1 /* MovieDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovieDetailView.swift; sourceTree = "<group>"; };
+		BC8030D3798422645F8BC163 /* MoviesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoviesView.swift; sourceTree = "<group>"; };
+		05699D347BC61BDA004E4413 /* SearchSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSheetView.swift; sourceTree = "<group>"; };
+		AAA5F512FFF55D6FC499341B /* SocioModalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocioModalView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		EC981767C62EA833B107403F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3C9D7F1ECE6B1C2C05B9A223 = {
+			isa = PBXGroup;
+			children = (
+				CC6A140804F390EB618F6366 /* CineplanetLima */,
+				5ADE8A4128725EB9150C196B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5ADE8A4128725EB9150C196B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D9730C12B890D116AC692E1F /* CineplanetLima.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		CC6A140804F390EB618F6366 /* CineplanetLima */ = {
+			isa = PBXGroup;
+			children = (
+				1B89B6925C12ADBF6DA633DE /* App */,
+				E4133A5F843DBD59FC23237D /* Theme */,
+				5501B3E49AFA9A9FBE9FC84A /* Models */,
+				901D3294C11C0F98F494F117 /* Data */,
+				1867D3B65D63DB154294AE2D /* Services */,
+				A5782BFCEA4F6C45837A5FDF /* State */,
+				01185A869C91AF70A5D2DB94 /* Components */,
+				C0B67C19D5B4FA9D46582BCC /* Views */,
+				493018BC481EBE14742D9658 /* Resources */,
+			);
+			path = CineplanetLima;
+			sourceTree = "<group>";
+		};
+		1B89B6925C12ADBF6DA633DE /* App */ = {
+			isa = PBXGroup;
+			children = (
+				2AB78EB545FD839741F30954 /* CineplanetLimaApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		E4133A5F843DBD59FC23237D /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				4889C1C9D10FDF208224C361 /* CineplanetTheme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		5501B3E49AFA9A9FBE9FC84A /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A0EA97A1B2B1463B9E404EBC /* CinemaModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		901D3294C11C0F98F494F117 /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				0D7DA544AA53B28C7264E350 /* MockCatalog.swift */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		1867D3B65D63DB154294AE2D /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				D837FAF361D264E76CCD2B41 /* ObservabilityClient.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		A5782BFCEA4F6C45837A5FDF /* State */ = {
+			isa = PBXGroup;
+			children = (
+				655F2C666A129AA15406EB0C /* CineplanetStore.swift */,
+			);
+			path = State;
+			sourceTree = "<group>";
+		};
+		01185A869C91AF70A5D2DB94 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				19F88ED69526A6526AE1F3FA /* CineplanetHeader.swift */,
+				799B620E05A3EFBA8FA8ED96 /* ComboArtworkView.swift */,
+				6256A9598898343E605D2FAE /* QRCodeView.swift */,
+				CF415465FBCD3D13C53C3866 /* SeatMapView.swift */,
+				2EF01E0F810F8173305654A9 /* SocioCardView.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		C0B67C19D5B4FA9D46582BCC /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				255DA3F8F7514CFCD887E164 /* BookingFlowView.swift */,
+				A6BF2058FE4BDBEA9A2CEEAE /* CinemasView.swift */,
+				C75F43802C665E6514D1BFDB /* DulceriaView.swift */,
+				8FB670407885A260F2F90B9C /* HomeView.swift */,
+				A3A7FBAD0DFAE6B8E63298A9 /* MainTabView.swift */,
+				4BF3F10053B6869070613E5E /* MayiAndObservabilityViews.swift */,
+				16F802336446A9A9152FAF5D /* MoreView.swift */,
+				FAA34CDADD7B81F2063F0AD1 /* MovieDetailView.swift */,
+				BC8030D3798422645F8BC163 /* MoviesView.swift */,
+				05699D347BC61BDA004E4413 /* SearchSheetView.swift */,
+				AAA5F512FFF55D6FC499341B /* SocioModalView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		493018BC481EBE14742D9658 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				953C73B9C09E35A59E2292EC /* Assets.xcassets */,
+				AAE9BA85C649EAC333E7A1A0 /* Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C9F45524962D088FBA96DA08 /* CineplanetLima */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1E2404B17E125DA37EB09AE1 /* Build configuration list for PBXNativeTarget "CineplanetLima" */;
+			buildPhases = (
+				CD691BBBE993DA89463DFB43 /* Sources */,
+				EC981767C62EA833B107403F /* Frameworks */,
+				984AA73C6A3518E356174B49 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CineplanetLima;
+			productName = CineplanetLima;
+			productReference = D9730C12B890D116AC692E1F /* CineplanetLima.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		16EEAF57BAFC2A41CAB7C99A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = ABB93FBCC15575B117D00B01 /* Build configuration list for PBXProject "CineplanetLima" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = es;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				es,
+				Base,
+			);
+			mainGroup = 3C9D7F1ECE6B1C2C05B9A223;
+			productRefGroup = 5ADE8A4128725EB9150C196B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C9F45524962D088FBA96DA08 /* CineplanetLima */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		984AA73C6A3518E356174B49 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B9600CAE3852D9ECD03B826B /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		CD691BBBE993DA89463DFB43 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E8E9D1B7D695B12A194FA3C4 /* CineplanetLimaApp.swift in Sources */,
+				A3ED0C3717F943756070BB52 /* CineplanetTheme.swift in Sources */,
+				0441F153F9DC1616DD72F67A /* CinemaModels.swift in Sources */,
+				9765E20103A27077A777CBAE /* MockCatalog.swift in Sources */,
+				2573EB28A9C0BFD70D5AF2FE /* ObservabilityClient.swift in Sources */,
+				97C3ACFFB94A349E272F70CD /* CineplanetStore.swift in Sources */,
+				EDC2A6AE858E4C46AA300518 /* CineplanetHeader.swift in Sources */,
+				75CD14907613D446F571F802 /* ComboArtworkView.swift in Sources */,
+				7F570CD6BCDDBE5EDED97A3E /* QRCodeView.swift in Sources */,
+				A5BB458236D6EEC9861558D6 /* SeatMapView.swift in Sources */,
+				ECA7B980C6412433336A90C8 /* SocioCardView.swift in Sources */,
+				A4A1CB2130348B861F28F589 /* BookingFlowView.swift in Sources */,
+				26CCAAB7C0C39F023C896B11 /* CinemasView.swift in Sources */,
+				22E7DA0543A7F7AC1C3EACEA /* DulceriaView.swift in Sources */,
+				D8819D662C470422100FB2AB /* HomeView.swift in Sources */,
+				ED855212B5FD6186B3EA57FF /* MainTabView.swift in Sources */,
+				9A31D27DC819633A6572FAE7 /* MayiAndObservabilityViews.swift in Sources */,
+				1E0D5192D021734372CA9B96 /* MoreView.swift in Sources */,
+				B96FBF56FA14B93E2BB0862E /* MovieDetailView.swift in Sources */,
+				DD4DB1E4CB4D9A46610FCBF6 /* MoviesView.swift in Sources */,
+				A412D17AAB9B3AA784B9EEFB /* SearchSheetView.swift in Sources */,
+				367AD70774E1D8AC8A60EF43 /* SocioModalView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		21CD0362084C4C1805182B86 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		69EF63CB849EB651056FD304 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		26C33901C1308A6F73378383 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CineplanetLima/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 4.9.5;
+				PRODUCT_BUNDLE_IDENTIFIER = edu.utp.g1.cineplanetlima;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		27ECA150E7D687EDA2DB00D2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CineplanetLima/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 4.9.5;
+				PRODUCT_BUNDLE_IDENTIFIER = edu.utp.g1.cineplanetlima;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		ABB93FBCC15575B117D00B01 /* Build configuration list for PBXProject "CineplanetLima" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				21CD0362084C4C1805182B86 /* Debug */,
+				69EF63CB849EB651056FD304 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1E2404B17E125DA37EB09AE1 /* Build configuration list for PBXNativeTarget "CineplanetLima" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				26C33901C1308A6F73378383 /* Debug */,
+				27ECA150E7D687EDA2DB00D2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 16EEAF57BAFC2A41CAB7C99A /* Project object */;
+}

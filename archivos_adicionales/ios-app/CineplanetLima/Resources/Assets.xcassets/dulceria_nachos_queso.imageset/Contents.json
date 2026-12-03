@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "dulceria_nachos_queso.jpg",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

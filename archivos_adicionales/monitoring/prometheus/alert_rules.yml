@@ -1,0 +1,181 @@
+groups:
+  # ---------------------------------------------------------------------------
+  # 1. Alertas de aplicación y SLO (disponibilidad, 5xx, latencia y fallo funcional)
+  # ---------------------------------------------------------------------------
+  - name: cineplanet_aplicacion_slo
+    interval: 5s
+    rules:
+      - alert: TasaErrores5xxCriticaP1
+        expr: |
+          (
+            sum(rate(cineplanet_http_requests_total{status_code=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(cineplanet_http_requests_total[5m])), 0.001)
+          ) * 100 > 5
+        for: 15s
+        labels:
+          severidad: P1
+          equipo: cloud-devops
+          categoria: aplicacion
+        annotations:
+          titulo: "Errores críticos en el servidor de compras (> 5%)"
+          resumen: "La tasa de errores HTTP 5xx alcanzó {{ $value | printf \"%.2f\" }}% en la API de compras de Cineplanet Lima."
+          por_que: "El servicio cineplanet-api está fallando al procesar solicitudes de compra. Suele ocurrir por una caída o error interno en la pasarela de pagos (cineplanet-pagos), saturación de conexiones o una excepción no controlada en el backend."
+          impacto: "Los clientes en Web, iPhone y Android reciben un error de servidor y no pueden completar la compra de sus entradas ni dulcería."
+          solucion: "1) Abre el Centro de Monitoreo y verifica que API de Compras y Pasarela de Pagos estén activos. 2) Revisa los logs recientes del contenedor (docker logs --tail 80 cineplanet-api cineplanet-pagos). 3) Si el fallo persiste, reinicia el servicio afectado (docker compose restart cineplanet-pagos cineplanet-api) y confirma que los errores vuelvan a 0%."
+
+      - alert: TasaErrores5xxAdvertenciaP2
+        expr: |
+          (
+            sum(rate(cineplanet_http_requests_total{status_code=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(cineplanet_http_requests_total[5m])), 0.001)
+          ) * 100 > 1
+        for: 5m
+        labels:
+          severidad: P2
+          equipo: aplicacion
+          categoria: aplicacion
+        annotations:
+          titulo: "Aumento sostenido de errores de servidor (> 1%)"
+          resumen: "Los errores HTTP 5xx se mantienen en {{ $value | printf \"%.2f\" }}%, superando el límite objetivo de 1%."
+          por_que: "Existen fallos intermitentes al comunicarse con el microservicio de pagos o timeouts ocasionales en operaciones de compra."
+          impacto: "Una parte de los usuarios experimenta errores al confirmar su pago y debe reintentar la operación."
+          solucion: "1) Revisa en Azure Application Insights las peticiones fallidas de los últimos 15 minutos. 2) Identifica la ruta y el código de error en los logs de cineplanet-api. 3) Verifica si hubo un despliegue reciente o picos de CPU/RAM en el servidor Azure."
+
+      - alert: LatenciaP95DegradadaP2
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le, operacion) (rate(cineplanet_http_request_duration_seconds_bucket[5m]))
+          ) > 1.5
+        for: 15s
+        labels:
+          severidad: P2
+          equipo: aplicacion
+          categoria: rendimiento
+        annotations:
+          titulo: "Respuesta lenta en compras (> 1.5 segundos)"
+          resumen: "El 95% de las solicitudes en {{ $labels.operacion }} está tardando {{ $value | printf \"%.2f\" }} s (meta rápida < 0.8 s)."
+          por_que: "La pasarela de pagos (cineplanet-pagos) está tardando demasiado en responder, hay acumulación de solicitudes concurrentes o el servidor Azure presenta alta carga de CPU/disco."
+          impacto: "El proceso de compra se percibe lento en Web, iPhone y Android, aumentando el riesgo de abandono del cliente."
+          solucion: "1) Verifica en el panel de Rendimiento si CPU, RAM o Disco están altos. 2) Comprueba los tiempos de respuesta del servicio cineplanet-pagos (docker logs --tail 50 cineplanet-pagos). 3) Si la demora viene de una saturación puntual, valida el límite de workers o reinicia cineplanet-pagos."
+
+      - alert: AnomaliaLatenciaZScoreProactiva
+        expr: |
+          (
+            histogram_quantile(0.95, sum by (le) (rate(cineplanet_http_request_duration_seconds_bucket[5m])))
+            -
+            avg_over_time(
+              histogram_quantile(0.95, sum by (le) (rate(cineplanet_http_request_duration_seconds_bucket[5m])))[30m:1m]
+            )
+          )
+          /
+          clamp_min(
+            stddev_over_time(
+              histogram_quantile(0.95, sum by (le) (rate(cineplanet_http_request_duration_seconds_bucket[5m])))[30m:1m]
+            ),
+            0.05
+          ) > 3
+        for: 2m
+        labels:
+          severidad: P2
+          tipo: anomalia-estadistica
+          categoria: rendimiento
+        annotations:
+          titulo: "Cambio brusco en la velocidad de respuesta"
+          resumen: "La velocidad actual se desvió de forma inusual respecto al comportamiento normal de los últimos 30 minutos."
+          por_que: "Un cambio repentino en el tiempo de respuesta suele anticipar degradación de red, lentitud en pagos o un pico inesperado de tráfico en un cine."
+          impacto: "Aunque todavía no haya caídas, los clientes empiezan a notar demoras inusuales al comprar."
+          solucion: "1) Observa la curva de Velocidad de Respuesta y Actividad por minuto en el Centro de Monitoreo. 2) Comprueba qué sucursal o canal concentra el tráfico actual. 3) Revisa la salud de cineplanet-pagos antes de que escale a alerta crítica."
+
+      - alert: FalloFuncionalHttp200Detectado
+        expr: |
+          increase(cineplanet_eventos_funcionales_total{resultado_funcional="fallo_confirmacion"}[5m]) > 0
+        for: 30s
+        labels:
+          severidad: P2
+          tipo: impacto-negocio
+          categoria: negocio
+        annotations:
+          titulo: "Rechazos silenciosos de compra detectados (HTTP 200)"
+          resumen: "Se registraron {{ $value | printf \"%.0f\" }} compras no confirmadas pese a que el servidor respondió HTTP 200 OK."
+          por_que: "El servidor respondió técnicamente bien (HTTP 200), pero la lógica de negocio rechazó la confirmación — por ejemplo, butaca ocupada, tarjeta rechazada o error de conciliación con la pasarela."
+          impacto: "Pérdida directa de ventas en taquilla digital que un monitoreo tradicional de caídas HTTP no detectaría."
+          solucion: "1) Revisa en la sección Sucursales qué cine presenta los rechazos. 2) Consulta el motivo funcional en los logs de cineplanet-api (docker logs --tail 60 cineplanet-api | grep fallo_confirmacion). 3) Coordina la revisión de reglas de inventario de butacas y respuestas de la pasarela de pagos."
+
+      - alert: AusenciaDeTelemetriaServicioCaidoP1
+        expr: up{job=~"cineplanet-api|cineplanet-pagos"} == 0
+        for: 15s
+        labels:
+          severidad: P1
+          equipo: cloud-devops
+          categoria: disponibilidad
+        annotations:
+          titulo: "Servicio crítico caído o sin respuesta ({{ $labels.job }})"
+          resumen: "El servicio {{ $labels.job }} dejó de responder a las verificaciones automáticas cada 2 segundos."
+          por_que: "El contenedor Docker se detuvo, se reinició por falta de memoria (OOM) o perdió conectividad interna dentro de la red cineplanet_net en Azure."
+          impacto: "Interrupción total del flujo de compras de entradas y dulcería en Web, iPhone y Android."
+          solucion: "1) Conéctate a la VM de Azure y verifica el estado de los contenedores (docker ps -a). 2) Inspecciona la causa exacta del cierre (docker logs --tail 100 {{ $labels.job }}). 3) Levanta nuevamente el servicio (docker compose -f docker-compose.yml -f docker-compose.azure.yml up -d {{ $labels.job }}) y confirma que vuelva a estado Activo."
+
+  # ---------------------------------------------------------------------------
+  # 2. Alertas de infraestructura (CPU, memoria, I/O de disco y red)
+  # ---------------------------------------------------------------------------
+  - name: cineplanet_infraestructura_use
+    interval: 15s
+    rules:
+      - alert: UsoCpuHostAltoP3
+        expr: (100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)) > 85
+        for: 5m
+        labels:
+          severidad: P3
+          capa: infraestructura
+          categoria: servidor
+        annotations:
+          titulo: "Uso elevado de procesador (CPU > 85%)"
+          resumen: "El procesador del servidor Azure lleva más de 5 minutos al {{ $value | printf \"%.1f\" }}%."
+          por_que: "Un pico de tráfico alto, compilaciones Docker en curso o un proceso en bucle está consumiendo casi toda la capacidad de cómputo de la VM."
+          impacto: "Las compras pueden volverse progresivamente más lentas si la carga continúa subiendo."
+          solucion: "1) Revisa en el panel de Servidor qué contenedor consume más CPU. 2) En la VM ejecuta docker stats --no-stream para identificar el proceso exacto. 3) Si el crecimiento es sostenido por demanda real, escala el tamaño de la VM en Azure."
+
+      - alert: UsoMemoriaHostAltoP3
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severidad: P3
+          capa: infraestructura
+          categoria: servidor
+        annotations:
+          titulo: "Memoria RAM del servidor casi llena (> 85%)"
+          resumen: "La memoria RAM ocupada en la VM de Azure alcanzó el {{ $value | printf \"%.1f\" }}%."
+          por_que: "Los contenedores activos, la caché de métricas de Prometheus o una fuga de memoria están agotando la RAM disponible del servidor."
+          impacto: "Riesgo de que Linux cierre inesperadamente algún servicio crítico (OOM Killer)."
+          solucion: "1) Revisa la gráfica Memoria por Servicio Docker en el panel. 2) Ejecuta docker stats --no-stream en la VM para ver qué servicio creció más. 3) Reinicia el servicio con consumo anómalo o amplía la RAM de la máquina virtual."
+
+      - alert: SaturacionIODiscoP3
+        expr: rate(node_disk_io_time_seconds_total[5m]) * 100 > 80
+        for: 5m
+        labels:
+          severidad: P3
+          capa: almacenamiento
+          categoria: servidor
+        annotations:
+          titulo: "Disco del servidor saturado (> 80%)"
+          resumen: "El almacenamiento ({{ $labels.device }}) registra alta saturación sostenida de lectura/escritura."
+          por_que: "Escrituras intensivas de logs, compactación de series temporales de Prometheus o falta de espacio libre en disco."
+          impacto: "Aumento de latencia general y demoras al registrar telemetría o responder peticiones."
+          solucion: "1) Revisa el espacio libre en disco en la VM (df -h). 2) Limpia imágenes Docker antiguas sin uso (docker system prune -f). 3) Verifica si algún contenedor está generando logs excesivos."
+
+      - alert: ErroresPaquetesRedP3
+        expr: rate(node_network_receive_errs_total[5m]) + rate(node_network_transmit_errs_total[5m]) > 5
+        for: 3m
+        labels:
+          severidad: P3
+          capa: red
+          categoria: servidor
+        annotations:
+          titulo: "Errores en la interfaz de red del servidor"
+          resumen: "Se detectaron errores continuos de transmisión o recepción en la interfaz {{ $labels.device }}."
+          por_que: "Pérdida de paquetes, congestión temporal en el adaptador virtual de Azure o saturación de conexiones entrantes."
+          impacto: "Posibles desconexiones momentáneas o reintentos lentos en el portal Web y apps móviles."
+          solucion: "1) Revisa la gráfica de Tráfico de Red en el Centro de Monitoreo. 2) Verifica el estado de salud de la región en Azure Portal (Service Health). 3) Revisa las estadísticas de red del host (ip -s link)."
